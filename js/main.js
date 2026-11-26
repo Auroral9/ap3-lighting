@@ -30,10 +30,10 @@ const state = {
   shadow: {
     dirOn: 1,
     res: 2048,
-    size: 22,
-    near: 1,
-    far: 40,
-    bias: 0.006,
+    size: 12,
+    near: 3,
+    far: 16,
+    bias: 0.0035,
     pointOn: 1,
     pointBias: 0.004
   }
@@ -68,6 +68,7 @@ const picker = new Picker(gl, scene.objects, 1, 1);
 
 const phong = new Program(gl, S.phongVS, S.phongFS);
 const outline = new Program(gl, S.outlineVS, S.outlineFS);
+
 
 const view = mat4();
 const proj = mat4();

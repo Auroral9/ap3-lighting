@@ -36,158 +36,224 @@ function upload(gl, canvas, repeat, mipmap) {
   return tex;
 }
 
-export function floorTexture(gl) {
-  const size = 512;
+export function woodFloor(gl) {
+  const size = 1024;
   const canvas = makeCanvas(size);
   const ctx = canvas.getContext('2d');
-  const rnd = rand(20261026);
-  const tiles = 4;
-  const step = size / tiles;
-
-  ctx.fillStyle = '#8d8577';
-  ctx.fillRect(0, 0, size, size);
-
-  for (let ty = 0; ty < tiles; ty++) {
-    for (let tx = 0; tx < tiles; tx++) {
-      const base = 158 + Math.floor(rnd() * 22);
-      ctx.fillStyle = `rgb(${base}, ${base - 8}, ${base - 22})`;
-      ctx.fillRect(tx * step + 3, ty * step + 3, step - 6, step - 6);
-      for (let i = 0; i < 240; i++) {
-        const x = tx * step + rnd() * step;
-        const y = ty * step + rnd() * step;
-        const a = 0.03 + rnd() * 0.08;
-        const g = rnd() > 0.5 ? 255 : 60;
-        ctx.fillStyle = `rgba(${g},${g},${g},${a})`;
-        ctx.fillRect(x, y, 1 + rnd() * 2, 1 + rnd() * 2);
-      }
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(tx * step + 6, ty * step + 6, step - 12, step - 12);
-    }
-  }
-
-  ctx.fillStyle = 'rgba(60,58,52,0.55)';
-  for (let i = 0; i <= tiles; i++) {
-    ctx.fillRect(0, i * step - 2, size, 4);
-    ctx.fillRect(i * step - 2, 0, 4, size);
-  }
-  return upload(gl, canvas, true);
-}
-
-export function wallTexture(gl) {
-  const size = 512;
-  const canvas = makeCanvas(size);
-  const ctx = canvas.getContext('2d');
-  const rnd = rand(777);
-
-  ctx.fillStyle = '#6a6153';
-  ctx.fillRect(0, 0, size, size);
-
+  const rnd = rand(90210);
   const rows = 8;
-  const bh = size / rows;
-  const bw = size / 4;
+  const ph = size / rows;
+
+  ctx.fillStyle = '#7d5537';
+  ctx.fillRect(0, 0, size, size);
+
   for (let r = 0; r < rows; r++) {
-    const offset = (r % 2) * (bw / 2);
-    for (let c = -1; c < 5; c++) {
-      const x = c * bw + offset + 3;
-      const y = r * bh + 3;
-      const tone = 132 + Math.floor(rnd() * 30);
-      ctx.fillStyle = `rgb(${tone}, ${tone - 12}, ${tone - 30})`;
-      ctx.fillRect(x, y, bw - 6, bh - 6);
-      for (let k = 0; k < 40; k++) {
-        const px = x + rnd() * (bw - 6);
-        const py = y + rnd() * (bh - 6);
-        ctx.fillStyle = `rgba(${rnd() > 0.5 ? 255 : 40}, ${rnd() > 0.5 ? 250 : 40}, 230, ${0.03 + rnd() * 0.05})`;
-        ctx.fillRect(px, py, 2 + rnd() * 4, 2 + rnd() * 3);
-      }
-      ctx.fillStyle = 'rgba(255,255,255,0.10)';
-      ctx.fillRect(x, y, bw - 6, 3);
-      ctx.fillStyle = 'rgba(0,0,0,0.16)';
-      ctx.fillRect(x, y + bh - 9, bw - 6, 3);
+    const y = r * ph;
+    const base = 132 + Math.floor(rnd() * 26);
+    const tone = [base, base - 34, base - 62];
+    ctx.fillStyle = `rgb(${tone[0]},${tone[1]},${tone[2]})`;
+    ctx.fillRect(0, y, size, ph - 1);
+
+    for (let i = 0; i < 260; i++) {
+      const gy = y + rnd() * ph;
+      const gx = rnd() * size;
+      const len = 30 + rnd() * 190;
+      const a = 0.05 + rnd() * 0.12;
+      ctx.strokeStyle = rnd() > 0.45
+        ? `rgba(${tone[0] + 34},${tone[1] + 26},${tone[2] + 20},${a})`
+        : `rgba(${tone[0] - 46},${tone[1] - 40},${tone[2] - 34},${a})`;
+      ctx.lineWidth = 0.8 + rnd() * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.bezierCurveTo(gx + len * 0.35, gy + (rnd() - 0.5) * 5, gx + len * 0.7, gy + (rnd() - 0.5) * 5, gx + len, gy);
+      ctx.stroke();
     }
+
+    const seam = 3;
+    ctx.fillStyle = 'rgba(48,30,18,0.55)';
+    ctx.fillRect(0, y + ph - seam, size, seam);
+    ctx.fillRect(0, y, size, 1);
+
+    const joint = Math.floor(rnd() * size);
+    ctx.fillRect(joint, y, 2, ph);
   }
+
   return upload(gl, canvas, true);
 }
 
-export function crateTexture(gl) {
+export function plasterWall(gl) {
   const size = 512;
   const canvas = makeCanvas(size);
   const ctx = canvas.getContext('2d');
-  const rnd = rand(31337);
-  const cells = 8;
-  const step = size / cells;
+  const rnd = rand(5150);
 
-  for (let cy = 0; cy < cells; cy++) {
-    for (let cx = 0; cx < cells; cx++) {
-      const odd = (cx + cy) % 2 === 0;
-      const jitter = Math.floor(rnd() * 10) - 5;
-      ctx.fillStyle = odd
-        ? `rgb(${176 + jitter}, ${112 + jitter}, ${58 + jitter})`
-        : `rgb(${228 + jitter}, ${214 + jitter}, ${186 + jitter})`;
-      ctx.fillRect(cx * step, cy * step, step, step);
-    }
-  }
+  ctx.fillStyle = '#cdc4b4';
+  ctx.fillRect(0, 0, size, size);
 
-  for (let i = 0; i < 1200; i++) {
-    const x = rnd() * size, y = rnd() * size;
-    ctx.fillStyle = `rgba(${rnd() > 0.5 ? 255 : 40}, ${rnd() > 0.5 ? 240 : 36}, 220, ${0.02 + rnd() * 0.05})`;
-    ctx.fillRect(x, y, 1 + rnd() * 3, 1 + rnd() * 3);
-  }
-
-  ctx.strokeStyle = 'rgba(40,28,16,0.55)';
-  ctx.lineWidth = 2;
-  for (let i = 0; i <= cells; i++) {
+  for (let i = 0; i < 1500; i++) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    const r = 2 + rnd() * 26;
+    const g = rnd() > 0.5 ? 255 : 120;
+    ctx.fillStyle = `rgba(${g},${g - 6},${g - 16},${0.006 + rnd() * 0.014})`;
     ctx.beginPath();
-    ctx.moveTo(i * step, 0); ctx.lineTo(i * step, size);
-    ctx.moveTo(0, i * step); ctx.lineTo(size, i * step);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = 0; i < 400; i++) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    const len = 4 + rnd() * 26;
+    ctx.strokeStyle = `rgba(150,142,128,${0.008 + rnd() * 0.018})`;
+    ctx.lineWidth = 0.6 + rnd();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + len, y + (rnd() - 0.5) * 6);
     ctx.stroke();
   }
 
-  ctx.strokeStyle = 'rgba(40,28,16,0.8)';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(3, 3, size - 6, size - 6);
+  return upload(gl, canvas, true);
+}
 
-  ctx.fillStyle = '#1d2a30';
-  ctx.font = 'bold 26px "Segoe UI", Arial';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  for (let i = 1; i < cells; i++) {
-    ctx.fillText((i / cells).toFixed(2), i * step + 3, size - 12);
-    ctx.save();
-    ctx.translate(16, i * step - 4);
-    ctx.fillText((1 - i / cells).toFixed(2), 0, 0);
-    ctx.restore();
+export function rugTexture(gl) {
+  const size = 512;
+  const canvas = makeCanvas(size);
+  const ctx = canvas.getContext('2d');
+  const rnd = rand(3344);
+
+  ctx.fillStyle = '#6f4239';
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.fillStyle = '#3b2d2a';
+  ctx.fillRect(24, 24, size - 48, size - 48);
+  ctx.fillStyle = '#7d4f42';
+  ctx.fillRect(38, 38, size - 76, size - 76);
+
+  const stripe = 26;
+  for (let i = 0; i < size - 96; i += stripe) {
+    ctx.fillStyle = i % (stripe * 2) === 0 ? 'rgba(214,196,172,0.16)' : 'rgba(38,26,24,0.18)';
+    ctx.fillRect(38 + i, 38, stripe / 2, size - 76);
   }
 
-  ctx.fillStyle = '#1d2a30';
-  ctx.fillRect(0, 0, size, 46);
-  ctx.fillStyle = '#f4efe4';
-  ctx.font = 'bold 22px "Segoe UI", Arial';
-  ctx.fillText('U  (0.0  →  1.0)', 16, 32);
-  ctx.fillRect(size - 60, 0, 60, size);
-  ctx.save();
-  ctx.translate(size - 34, size - 16);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillText('V  (0.0 → 1.0)', 0, 0);
-  ctx.restore();
+  for (let y = 60; y < size - 60; y += 34) {
+    for (let x = 60; x < size - 60; x += 34) {
+      ctx.fillStyle = 'rgba(226,210,186,0.18)';
+      ctx.beginPath();
+      ctx.moveTo(x, y - 11);
+      ctx.lineTo(x + 11, y);
+      ctx.lineTo(x, y + 11);
+      ctx.lineTo(x - 11, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
 
-  ctx.fillStyle = 'rgba(24,36,42,0.88)';
-  ctx.beginPath();
-  ctx.arc(size * 0.5, size * 0.5, 86, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffd479';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = 'bold 54px "Segoe UI", Arial';
-  ctx.fillText('AP3', size * 0.5, size * 0.5 - 16);
-  ctx.fillStyle = '#e8f2f6';
-  ctx.font = 'bold 24px "Segoe UI", Arial';
-  ctx.fillText('TEXTURE MAP', size * 0.5, size * 0.5 + 32);
+  for (let i = 0; i < 26000; i++) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    const a = 0.02 + rnd() * 0.06;
+    ctx.fillStyle = rnd() > 0.5 ? `rgba(255,244,228,${a})` : `rgba(26,16,14,${a})`;
+    ctx.fillRect(x, y, 2, 1 + rnd() * 2);
+  }
+
+  ctx.strokeStyle = 'rgba(24,16,14,0.6)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 24, size - 48, size - 48);
+  ctx.strokeRect(38, 38, size - 76, size - 76);
 
   return upload(gl, canvas, false);
 }
 
-export function dimpleMaps(gl) {
+export function paintingTexture(gl) {
+  const size = 512;
+  const canvas = makeCanvas(size);
+  const ctx = canvas.getContext('2d');
+  const rnd = rand(8891);
+
+  const bg = ctx.createLinearGradient(0, 0, size * 0.6, size);
+  bg.addColorStop(0, '#e6d4b8');
+  bg.addColorStop(0.55, '#c8a887');
+  bg.addColorStop(1, '#7c5f4d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, size, size);
+
+  const palette = [
+    'rgba(196,92,66,0.72)',
+    'rgba(58,84,104,0.66)',
+    'rgba(226,196,142,0.62)',
+    'rgba(94,116,92,0.55)',
+    'rgba(38,34,32,0.5)'
+  ];
+
+  for (let i = 0; i < 9; i++) {
+    ctx.fillStyle = palette[i % palette.length];
+    const w = 60 + rnd() * 200;
+    const h = 50 + rnd() * 210;
+    const x = rnd() * (size - w);
+    const y = rnd() * (size - h);
+    ctx.fillRect(x, y, w, h);
+  }
+
+  ctx.globalAlpha = 0.75;
+  ctx.fillStyle = '#f2e4c9';
+  ctx.beginPath();
+  ctx.arc(size * 0.68, size * 0.32, 58, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.strokeStyle = 'rgba(28,22,18,0.35)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.74);
+  ctx.quadraticCurveTo(size * 0.4, size * 0.62, size, size * 0.8);
+  ctx.stroke();
+
+  for (let i = 0; i < 6000; i++) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    ctx.fillStyle = rnd() > 0.5
+      ? `rgba(255,246,232,${0.02 + rnd() * 0.05})`
+      : `rgba(30,24,20,${0.02 + rnd() * 0.05})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  return upload(gl, canvas, false);
+}
+
+export function fabricTexture(gl) {
+  const size = 512;
+  const canvas = makeCanvas(size);
+  const ctx = canvas.getContext('2d');
+  const rnd = rand(6712);
+
+  ctx.fillStyle = '#6d7c88';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y += 6) {
+    ctx.fillStyle = 'rgba(255,255,255,0.022)';
+    ctx.fillRect(0, y, size, 2);
+    ctx.fillStyle = 'rgba(20,26,32,0.03)';
+    ctx.fillRect(0, y + 3, size, 1);
+  }
+  for (let x = 0; x < size; x += 6) {
+    ctx.fillStyle = 'rgba(20,26,32,0.025)';
+    ctx.fillRect(x, 0, 2, size);
+  }
+
+  for (let i = 0; i < 9000; i++) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    ctx.fillStyle = rnd() > 0.5
+      ? `rgba(255,255,255,${0.012 + rnd() * 0.02})`
+      : `rgba(24,30,38,${0.012 + rnd() * 0.02})`;
+    ctx.fillRect(x, y, 1 + rnd() * 2, 1 + rnd() * 2);
+  }
+
+  return upload(gl, canvas, true);
+}
+
+export function wrinkleMaps(gl) {
   const size = 512;
   const heightCanvas = makeCanvas(size);
   const ctx = heightCanvas.getContext('2d');
@@ -195,33 +261,40 @@ export function dimpleMaps(gl) {
   const h = new Float32Array(size * size);
   const rnd = rand(424242);
 
-  const dimples = [];
-  for (let i = 0; i < 62; i++) {
-    dimples.push({
+  const folds = [];
+  for (let i = 0; i < 10; i++) {
+    folds.push({
       x: rnd() * size,
       y: rnd() * size,
-      r: 20 + rnd() * 26,
-      d: 0.55 + rnd() * 0.45
+      ang: rnd() * Math.PI,
+      len: 90 + rnd() * 160,
+      wid: 52 + rnd() * 46,
+      d: 0.36 + rnd() * 0.26
     });
   }
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      let v = 0.72;
-      for (const dp of dimples) {
+      let v = 0.68;
+      for (const f of folds) {
         for (let ox = -1; ox <= 1; ox++) {
           for (let oy = -1; oy <= 1; oy++) {
-            const dx = x - (dp.x + ox * size);
-            const dy = y - (dp.y + oy * size);
-            const dist = Math.hypot(dx, dy);
-            if (dist < dp.r) {
-              const t = dist / dp.r;
-              v -= dp.d * (1 - t * t) * (1 - t * t);
-            }
+            const dx = x - (f.x + ox * size);
+            const dy = y - (f.y + oy * size);
+            const ca = Math.cos(f.ang), sa = Math.sin(f.ang);
+            const along = dx * ca + dy * sa;
+            const across = -dx * sa + dy * ca;
+            if (Math.abs(along) > f.len * 0.5) continue;
+            const fall = 1 - Math.min(1, Math.abs(along) / (f.len * 0.5));
+            const prof = Math.exp(-Math.pow(across / f.wid, 2));
+            v -= f.d * prof * fall;
           }
         }
       }
-      v += (rnd() - 0.5) * 0.02;
+      const q1 = Math.abs(Math.sin(Math.PI * (x + y) / 104));
+      const q2 = Math.abs(Math.sin(Math.PI * (x - y) / 104));
+      v -= 0.20 * (Math.pow(q1, 10) + Math.pow(q2, 10));
+      v += (rnd() - 0.5) * 0.015;
       h[y * size + x] = v;
     }
   }
@@ -233,7 +306,7 @@ export function dimpleMaps(gl) {
   const normalCanvas = makeCanvas(size);
   const nctx = normalCanvas.getContext('2d');
   const nimg = nctx.createImageData(size, size);
-  const strength = 9.0;
+  const strength = 3.6;
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -279,6 +352,13 @@ export function envCubemap(gl) {
     { az: 0.55, width: 0.16, height: 0.55 },
     { az: -1.35, width: 0.10, height: 0.40 },
     { az: 2.35, width: 0.08, height: 0.30 }
+  ];
+  const blocks = [
+    { az: 0.3, w: 0.3, h: 0.26, c: [0.16, 0.19, 0.24] },
+    { az: -1.9, w: 0.26, h: 0.16, c: [0.22, 0.2, 0.19] },
+    { az: 2.2, w: 0.24, h: 0.32, c: [0.13, 0.16, 0.2] },
+    { az: -0.55, w: 0.18, h: 0.1, c: [0.28, 0.24, 0.2] },
+    { az: 1.25, w: 0.14, h: 0.42, c: [0.2, 0.22, 0.26] }
   ];
   const windows = [
     { az: 0.95, el: 0.30, w: 0.20, h: 0.14, i: 0.85 },
@@ -335,6 +415,16 @@ export function envCubemap(gl) {
 
           const horizon = Math.exp(-Math.pow(dy / 0.05, 2));
           r += 60 * horizon; g += 66 * horizon; b += 68 * horizon;
+
+          for (const bl of blocks) {
+            let daz = Math.abs(((az - bl.az + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+            const edge = Math.exp(-Math.pow(daz / bl.w, 6));
+            const top = Math.exp(-Math.pow(Math.max(dy - bl.h, 0) / 0.035, 4));
+            const m = edge * top;
+            r = mix(r, bl.c[0] * 255, m);
+            g = mix(g, bl.c[1] * 255, m);
+            b = mix(b, bl.c[2] * 255, m);
+          }
         } else {
           const t = Math.pow(-dy, 0.5);
           r = mix(176, 32, t);

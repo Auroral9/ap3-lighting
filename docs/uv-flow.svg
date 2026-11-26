@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="300" viewBox="0 0 1080 300" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial">
   <rect width="1080" height="300" fill="#0f1319"/>
   <text x="24" y="40" fill="#8fb6dd" font-size="19" font-weight="bold">顶点 UV → 纹理采样 → 片元颜色</text>
-  <text x="24" y="64" fill="#5f6d80" font-size="12.5">木箱（box 网格）：每个面独立展开为 0..1 的 UV 方形，六个面共用同一张 512×512 位图</text>
+  <text x="24" y="64" fill="#5f6d80" font-size="12.5">挂画（plane 网格）：整块平面展开为一张 0..1 的 UV 方形，对应整张 512×512 位图</text>
 
   <g>
     <rect x="20" y="100" width="180" height="74" rx="10" fill="#17202b" stroke="#2f4356"/>

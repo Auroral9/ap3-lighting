@@ -52,10 +52,11 @@ export class ShadowSystem {
     const dir = sub3([0, 0, 0], light.target, light.position);
     normalize3(dir, dir);
 
+    const dist = params.near + (params.far - params.near) * 0.5;
     const eye = [
-      light.target[0] - dir[0] * 22,
-      light.target[1] - dir[1] * 22,
-      light.target[2] - dir[2] * 22
+      light.target[0] - dir[0] * dist,
+      light.target[1] - dir[1] * dist,
+      light.target[2] - dir[2] * dist
     ];
     const up = Math.abs(dir[1]) > 0.95 ? [0, 0, 1] : [0, 1, 0];
 
