@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="300" viewBox="0 0 1080 300" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial">
+  <rect width="1080" height="300" fill="#0f1319"/>
+  <text x="24" y="40" fill="#8fb6dd" font-size="19" font-weight="bold">顶点 UV → 纹理采样 → 片元颜色</text>
+  <text x="24" y="64" fill="#5f6d80" font-size="12.5">木箱（box 网格）：每个面独立展开为 0..1 的 UV 方形，六个面共用同一张 512×512 位图</text>
+
+  <g>
+    <rect x="20" y="100" width="180" height="74" rx="10" fill="#17202b" stroke="#2f4356"/>
+    <text x="36" y="128" fill="#dfe8f3" font-size="14" font-weight="bold">aUV 顶点属性</text>
+    <text x="36" y="150" fill="#88a3bd" font-size="11.5">vec2 (u, v) ∈ [0,1]</text>
+    <text x="36" y="168" fill="#5f6d80" font-size="11">layout(location = 2)</text>
+  </g>
+  <g>
+    <rect x="236" y="100" width="180" height="74" rx="10" fill="#17202b" stroke="#2f4356"/>
+    <text x="252" y="128" fill="#dfe8f3" font-size="14" font-weight="bold">顶点着色器</text>
+    <text x="252" y="150" fill="#88a3bd" font-size="11.5">vUV = aUV * uUVScale</text>
+    <text x="252" y="168" fill="#5f6d80" font-size="11">写入 varying vUV</text>
+  </g>
+  <g>
+    <rect x="452" y="100" width="180" height="74" rx="10" fill="#17202b" stroke="#2f4356"/>
+    <text x="468" y="128" fill="#dfe8f3" font-size="14" font-weight="bold">光栅化插值</text>
+    <text x="468" y="150" fill="#88a3bd" font-size="11.5">三角形内线性插值</text>
+    <text x="468" y="168" fill="#5f6d80" font-size="11">每个片元得到自己的 uv</text>
+  </g>
+  <g>
+    <rect x="668" y="100" width="180" height="74" rx="10" fill="#17202b" stroke="#3a5a72"/>
+    <text x="684" y="128" fill="#dfe8f3" font-size="14" font-weight="bold">片元着色器采样</text>
+    <text x="684" y="150" fill="#88a3bd" font-size="11.5">texture(uTex, vUV)</text>
+    <text x="684" y="168" fill="#5f6d80" font-size="11">双线性过滤 + mipmap</text>
+  </g>
+  <g>
+    <rect x="884" y="100" width="176" height="74" rx="10" fill="#1b2634" stroke="#4a7fa6"/>
+    <text x="900" y="128" fill="#dfe8f3" font-size="14" font-weight="bold">片元颜色</text>
+    <text x="900" y="150" fill="#88a3bd" font-size="11.5">albedo = kd * texel</text>
+    <text x="900" y="168" fill="#5f6d80" font-size="11">参与 Phong 求和</text>
+  </g>
+
+  <g stroke="#3f6a8c" stroke-width="1.6" fill="none">
+    <path d="M200 137 L226 137" marker-end="url(#arrow)"/>
+    <path d="M416 137 L442 137" marker-end="url(#arrow)"/>
+    <path d="M632 137 L658 137" marker-end="url(#arrow)"/>
+    <path d="M848 137 L874 137" marker-end="url(#arrow)"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#3f6a8c"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="204" width="1040" height="74" rx="10" fill="#12181f" stroke="#232c37"/>
+  <text x="36" y="228" fill="#7f8b9d" font-size="12">位图来源：canvas 绘制后走 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas)</text>
+  <text x="36" y="250" fill="#7f8b9d" font-size="12">上传时 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)：canvas 顶行 → v = 1，底行 → v = 0，与 GLSL 的纹理坐标方向一致</text>
+  <text x="36" y="270" fill="#7f8b9d" font-size="12">采样前设置 gl.REPEAT 与 LINEAR_MIPMAP_LINEAR，远距离下自动选取 mip 层，避免摩尔纹</text>
+</svg>

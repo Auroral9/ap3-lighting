@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP3 · 光照与纹理场景</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+</div>
+<aside id="panel"></aside>
+<div id="fatal">
+  <h1>无法初始化 WebGL 2.0</h1>
+  <p>请使用支持 WebGL 2.0 的 Chrome / Edge / Firefox 打开本页面，并确认浏览器未禁用硬件加速。</p>
+</div>
+<script>
+window.addEventListener('error', function (e) {
+  document.body.setAttribute('data-error', (e.message || 'error') + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason;
+  document.body.setAttribute('data-error', (r && (r.stack || r.message)) || String(r));
+});
+</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="470" viewBox="0 0 1080 470" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Arial">
+  <rect width="1080" height="470" fill="#0f1319"/>
+  <text x="24" y="38" fill="#8fb6dd" font-size="19" font-weight="bold">阴影贴图：同一帧渲染两遍</text>
+
+  <text x="24" y="76" fill="#708094" font-size="12.5">第一遍只写深度，第二遍用深度比较决定某个片元是否落在阴影里</text>
+
+  <g>
+    <rect x="20" y="94" width="300" height="122" rx="10" fill="#17202b" stroke="#2f4356"/>
+    <text x="36" y="120" fill="#dfe8f3" font-size="13.5" font-weight="bold">Pass 1 · 光源视角</text>
+    <text x="36" y="142" fill="#88a3bd" font-size="11.5">视锥：正交（方向光）/ 6×90°（点光）</text>
+    <text x="36" y="160" fill="#88a3bd" font-size="11.5">只有 position，没有光照计算</text>
+    <text x="36" y="178" fill="#88a3bd" font-size="11.5">gl_Position = lightVP * model * pos</text>
+    <text x="36" y="196" fill="#5f6d80" font-size="11">gl.cullFace(FRONT) 减少自阴影</text>
+  </g>
+
+  <g>
+    <rect x="380" y="94" width="300" height="122" rx="10" fill="#17202b" stroke="#3a5a72"/>
+    <text x="396" y="120" fill="#dfe8f3" font-size="13.5" font-weight="bold">FBO + 深度纹理</text>
+    <text x="396" y="142" fill="#88a3bd" font-size="11.5">DEPTH_COMPONENT24 1024/2048</text>
+    <text x="396" y="160" fill="#88a3bd" font-size="11.5">filter = NEAREST（否则纹理不完整）</text>
+    <text x="396" y="178" fill="#88a3bd" font-size="11.5">点光用 DEPTH_CUBE_MAP 六个面</text>
+    <text x="396" y="196" fill="#5f6d80" font-size="11">只挂 DEPTH_ATTACHMENT，无需颜色附件</text>
+  </g>
+
+  <g>
+    <rect x="740" y="94" width="320" height="122" rx="10" fill="#17202b" stroke="#2f4356"/>
+    <text x="756" y="120" fill="#dfe8f3" font-size="13.5" font-weight="bold">Pass 2 · 相机视角</text>
+    <text x="756" y="142" fill="#88a3bd" font-size="11.5">p = shadowMat * worldPos → [0,1]³</text>
+    <text x="756" y="160" fill="#88a3bd" font-size="11.5">ref = p.z − bias，采样 3×3 求平均</text>
+    <text x="756" y="178" fill="#88a3bd" font-size="11.5">shadow = ref &lt;= depth ? 亮 : 暗</text>
+    <text x="756" y="196" fill="#5f6d80" font-size="11">shadow 乘到漫反射与高光项</text>
+  </g>
+
+  <g stroke="#3f6a8c" stroke-width="1.6" fill="none">
+    <path d="M320 155 L370 155" marker-end="url(#arrow2)"/>
+    <path d="M680 155 L730 155" marker-end="url(#arrow2)"/>
+  </g>
+  <defs>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#3f6a8c"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="248" width="1040" height="200" rx="10" fill="#12181f" stroke="#232c37"/>
+  <text x="36" y="274" fill="#7f8b9d" font-size="12">shadowMat = 偏移矩阵 * lightProj * lightView，把裁剪空间的 z 从 [−1,1] 映射到 [0,1]，可直接当纹理坐标用</text>
+  <text x="36" y="298" fill="#7f8b9d" font-size="12">bias 太小 → 阴影痤疮（自身表面出现条纹/斑点）；bias 太大 → 阴影脱离物体（peter-panning），面板里滑杆可实时对比</text>
+  <text x="36" y="322" fill="#7f8b9d" font-size="12">阴影相机尺寸 / 近远平面决定正交视锥覆盖范围：范围过大 → 单个 texel 变大 → 锯齿；近远平面过度拉大 → 深度精度不足 → 漏光</text>
+  <text x="36" y="346" fill="#7f8b9d" font-size="12">点光源没有“方向”，因此用立方体阴影贴图：视点放在点光源位置，六个 90° 透视相机分别渲染 ±X ±Y ±Z</text>
+  <text x="36" y="370" fill="#7f8b9d" font-size="12">点光比较用的是径向距离：ref = 0.5(f+n)/(f−n) + 0.5 − fn/((f−n)·dist)，与透视投影的深度公式一致</text>
+  <text x="36" y="394" fill="#5f6d80" font-size="11.5">每帧开销：1 次 2048² 方向光深度 + 6 次 1024² 点光深度，随后主场景一遍；桌面 GPU 稳定 60fps</text>
+  <text x="36" y="420" fill="#5f6d80" font-size="11.5">实现文件：js/shadow.js（两遍渲染）、js/shaders.js（depthVS / depthFS 与片元里的比较逻辑）</text>
+</svg>
