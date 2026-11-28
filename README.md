@@ -9,14 +9,19 @@
 
 ## 运行方式
 
-需要支持 WebGL 2.0 的浏览器。项目用 ES Module，必须通过 HTTP 打开，双击 `index.html` 会被同源策略拦住：
+需要支持 WebGL 2.0 的浏览器。项目用 ES Module，必须通过 HTTP 打开，直接双击 `index.html`（`file://` 协议）会被浏览器的同源策略拦住。
+
+- **Windows**：双击 `start.bat`，它会用自带的 `server.js` 起本地服务器并自动打开浏览器（需要本机装有 Node.js）。
+- **任意环境**：在目录下用任意静态服务器起服务，例如：
 
 ```bash
 cd ap3-lighting
 python3 -m http.server 8080
-# 或 npx serve .
+# 或 node server.js
 # 浏览器访问 http://localhost:8080
 ```
+
+线上预览：https://auroral9.github.io/ap3-lighting/
 
 ## 目录结构
 

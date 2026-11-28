@@ -23,6 +23,12 @@ window.addEventListener('unhandledrejection', function (e) {
   var r = e.reason;
   document.body.setAttribute('data-error', (r && (r.stack || r.message)) || String(r));
 });
+if (location.protocol === 'file:') {
+  var f = document.getElementById('fatal');
+  f.querySelector('h1').textContent = '请通过本地服务器打开';
+  f.querySelector('p').textContent = '项目使用 ES 模块，不能直接双击 index.html。请双击同目录下的 start.bat 启动；若未安装 Node.js，可直接访问线上地址。';
+  f.style.display = 'flex';
+}
 </script>
 <script type="module" src="./js/main.js"></script>
 </body>
