@@ -92,8 +92,7 @@ export function buildUI(root, app) {
   const shadows = app.shadows;
 
   const head = el('div', 'panel-head');
-  head.appendChild(el('h1', null, 'AP3 · 光照与纹理'));
-  head.appendChild(el('p', 'panel-sub', 'WebGL 2.0 / 手写 Phong 着色器'));
+  head.appendChild(el('h1', null, '光照与纹理'));
   root.appendChild(head);
 
   const light = section(root, '光照三分量');
